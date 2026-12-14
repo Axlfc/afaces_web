@@ -13,14 +13,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Instalar extractor
-        run: python -m pip install 'yt-dlp>=2025.1.1'
-      - name: Extraer metadatos de YouTube en un fichero aislado
-        run: python scripts/fetch_youtube.py --output "$RUNNER_TEMP/youtube-snapshot.json"
+      - name: Consultar YouTube Data API en un fichero aislado
+        env:
+          AFACES_YOUTUBE_API_KEY: ${{ secrets.AFACES_YOUTUBE_API_KEY }}
+          AFACES_YOUTUBE_CHANNEL_ID: ${{ vars.AFACES_YOUTUBE_CHANNEL_ID }}
+        run: python scripts/fetch_youtube_api.py --output "$RUNNER_TEMP/youtube-snapshot.json"
       - name: Conservar snapshot para revisión o conciliación
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: afaces-youtube-snapshot
           path: ${{ runner.temp }}/youtube-snapshot.json
-          if-no-files-found: error
+          if-no-files-found: ignore
           retention-days: 14
