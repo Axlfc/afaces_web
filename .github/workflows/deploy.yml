@@ -2,6 +2,8 @@ name: Publicar AFACES en TINET (FTPS)
 on:
   push:
     branches: [master]
+  repository_dispatch:
+    types: [afaces-publication-approved]
   workflow_dispatch:
     inputs:
       force_full:
@@ -28,6 +30,21 @@ jobs:
       TINET_PUBLIC_URL: ${{ vars.TINET_PUBLIC_URL || 'https://usuaris.tinet.cat/~afaces/' }}
     steps:
       - uses: actions/checkout@v4
+      - name: Validar commit autorizado del hook externo
+        if: github.event_name == 'repository_dispatch'
+        env:
+          EXPECTED_SHA: ${{ github.event.client_payload.commit_sha }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$EXPECTED_SHA" =~ ^[0-9a-f]{40}$ ]] || [[ "$EXPECTED_SHA" != "$GITHUB_SHA" ]]; then
+            echo "Evento rechazado: el SHA autorizado no coincide con master del evento."
+            exit 1
+          fi
+          current_sha="$(git ls-remote --exit-code origin refs/heads/master | cut -f1)"
+          if [[ "$EXPECTED_SHA" != "$current_sha" ]]; then
+            echo "Evento obsoleto: master ha cambiado."
+            exit 1
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -63,6 +80,12 @@ jobs:
           fi
           grep -q 'Verification: OK' "$RUNNER_TEMP/tinet-tls.log"
           echo "OK: OpenSSL verificó la cadena FTPS y el nombre del servidor"
+      - name: Revalidar master antes de publicar desde hook
+        if: github.event_name == 'repository_dispatch'
+        run: |
+          set -euo pipefail
+          current_sha="$(git ls-remote --exit-code origin refs/heads/master | cut -f1)"
+          test "$GITHUB_SHA" = "$current_sha"
       - name: Publicar por FTPS explícito en raíz web detectada con welcome.html
         run: |
           if [ "$TINET_FORCE_FULL_DEPLOY" = "true" ]; then
