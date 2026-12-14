@@ -118,3 +118,38 @@ no sustituir el trust store del sistema y nunca usar `CERT_NONE`.
 El OV R36 actual vence en marzo de 2036, pero el certificado de TINET
 puede cambiar antes. La solución definitiva es que TINET envíe la
 cadena completa desde su servidor.
+
+## Hook externo de publicación aprobada
+
+El evento GitHub `repository_dispatch` de tipo `afaces-publication-approved`
+permite que una automatización autorizada solicite la publicación de **un commit
+ya integrado en master**. No importa metadatos ni aprueba una obra por sí mismo.
+El flujo ordinario de push a master sigue siendo preferente; no enviar un dispatch
+adicional si el despliegue de ese commit ya está en curso o verificado.
+
+Desde un entorno autenticado y autorizado, tras comprobar el gate editorial y
+la integración del catálogo:
+
+```bash
+SHA="$(gh api repos/Axlfc/afaces_web/branches/master --jq .commit.sha)"
+gh api --method POST repos/Axlfc/afaces_web/dispatches \
+  -f event_type=afaces-publication-approved \
+  -f 'client_payload[commit_sha]='"$SHA"
+```
+
+Usar una GitHub App o token de alcance limitado a este repositorio con los permisos
+necesarios para dispatch; no incorporar credenciales al payload ni a Git.
+El workflow mantiene `TINET_DEPLOY_ENABLED=true` y el environment protegido.
+Rechaza SHAs ausentes, inválidos o distintos de master al recibir el evento y
+revalida master inmediatamente antes de FTPS. No admite un destino, rama, script,
+credenciales o modo force procedentes del payload. Reutiliza las pruebas, FTPS
+verificado, copia de seguridad y comprobación HTTP ya existentes. La comprobación
+de master no convierte FTPS en una transacción atómica.
+
+El emisor debe persistir el identificador de publicación, SHA, estado del evento
+y URL de ejecución, deduplicar y distinguir un HTTP 204 (evento aceptado) de un
+despliegue realmente completado. Si la variable de despliegue está desactivada,
+el job no publica. Las repeticiones son incrementales, no garantía de ejecución
+exactamente una vez. Validar con un commit aprobado y una ejecución real antes
+de declarar operativo el enlace externo. La importación de catálogo y el emisor
+desde Music Forge se desarrollan en #31.
