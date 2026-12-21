@@ -2,6 +2,7 @@
 """Construye y verifica el paquete estático público para TINET. Solo stdlib."""
 import argparse
 import hashlib
+from html import escape
 import json
 import re
 import shutil
@@ -57,6 +58,37 @@ def validate_catalog():
         if numbers != list(range(1, len(numbers) + 1)):
             raise ValueError("Catálogo: numeración no consecutiva: " + prefix)
     return len(videos)
+
+
+def sync_welcome(page, doc):
+    videos = doc["videos"]
+    total = len(videos)
+    lps = [v for v in videos if v["coleccion"] == "lp"]
+    latest = max(lps, key=lambda v: v["numero"], default=None)
+    phases = len(doc["architecture"]["phases"])
+    themes = len(doc["architecture"]["nuclei"])
+    fields = {
+        "heroBgNum": total, "heroReleaseCount": total, "aboutReleaseCount": total,
+        "entryReleaseCount": total,
+        "heroPhaseCount": phases, "heroThemeCount": themes,
+        "aboutLatestRelease": latest["title"] if latest else "—",
+        "phaseSummary": f"{phases} períodos · {total} lanzamientos",
+        "themeSummary": f"{themes} ejes transversales",
+        "discSummary": f"{total} lanzamientos completos",
+    }
+    for prefix in ("stat", "info"):
+        fields[prefix + "Albums"] = total - len(lps)
+        fields[prefix + "Lps"] = len(lps)
+        fields[prefix + "Phases"] = phases
+        fields[prefix + "Themes"] = themes
+
+    html = page.read_text(encoding="utf-8")
+    for key, value in fields.items():
+        pattern = rf'(<[^<>]*\sid="{key}"[^<>]*>)[^<]*'
+        html, matches = re.subn(pattern, lambda m: m[1] + escape(str(value)), html)
+        if matches != 1:
+            raise ValueError(f"Portada: se esperaba un único elemento #{key}")
+    page.write_text(html, encoding="utf-8")
 
 
 def copy_public_files():
@@ -148,6 +180,7 @@ def build(manifest=False):
     if DIST.exists():
         shutil.rmtree(DIST)
     copy_public_files()
+    sync_welcome(DIST / 'welcome.html', json.loads((DIST / 'data/metadata.json').read_text(encoding='utf-8')))
     version_static_assets()
     validate_links()
     files = sorted(p for p in DIST.rglob("*") if p.is_file())
