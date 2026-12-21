@@ -1,6 +1,6 @@
 {
   "source": "js/main.js (ALBUMS, LPS y AFACES_SITE.themes)",
-  "count": 126,
+  "count": 127,
   "videos": [
     {
       "ref": "A:1",
@@ -9644,6 +9644,83 @@
         "existencia"
       ],
       "tagsFuente": "colección, fase y género descrito en metadatos; núcleos existentes o propuestas identificadas"
+    },
+    {
+      "ref": "L:100",
+      "titulo": "HASTA LAS CINCO",
+      "title": "HASTA LAS CINCO",
+      "coleccion": "lp",
+      "numero": 100,
+      "fase": "Continuidad posterior",
+      "youtube_url": "https://www.youtube.com/watch?v=MfpDfoBvd8Y",
+      "nucleos": [],
+      "clasificacion": "pendiente_revision",
+      "fase_id": 9,
+      "nucleos_architectura": [],
+      "publishedAt": "2026-11-08",
+      "publishedAtSource": "YouTube: fecha de estreno",
+      "description": "EL AFACES - 100th LP (Vigilia Continua: HASTA LAS CINCO)",
+      "descriptionSource": "Título original de YouTube (es)",
+      "tracklist": [
+        {
+          "start_time": 0,
+          "title": "Sin calentar"
+        },
+        {
+          "start_time": 229,
+          "title": "Bien mareado"
+        },
+        {
+          "start_time": 453,
+          "title": "Digestión"
+        },
+        {
+          "start_time": 665,
+          "title": "Pase de las cinco"
+        },
+        {
+          "start_time": 892,
+          "title": "Menisco"
+        },
+        {
+          "start_time": 1129,
+          "title": "Tercera talla"
+        },
+        {
+          "start_time": 1322,
+          "title": "Nombre equivocado"
+        },
+        {
+          "start_time": 1548,
+          "title": "A destiempo"
+        },
+        {
+          "start_time": 1767,
+          "title": "Mordida en el hombro"
+        },
+        {
+          "start_time": 1993,
+          "title": "Inventario"
+        },
+        {
+          "start_time": 2235,
+          "title": "Me quedo en blanco"
+        },
+        {
+          "start_time": 2477,
+          "title": "Otra ronda"
+        },
+        {
+          "start_time": 2692,
+          "title": "Luces encendidas"
+        }
+      ],
+      "tracklistSource": "YouTube: capítulos de la descripción en español",
+      "tags": [
+        "LP",
+        "Continuidad posterior",
+        "Vigilia Continua"
+      ]
     }
   ],
   "architecture": {
@@ -9708,10 +9785,10 @@
       },
       {
         "id": 9,
-        "name": "Continuidad posterior (LP90–99)",
+        "name": "Continuidad posterior (LP90–100)",
         "collection": "lp",
         "min": 90,
-        "max": 99,
+        "max": 100,
         "source": "agrupación cronológica para navegación; no nombre oficial de fase"
       }
     ],
