@@ -61,6 +61,9 @@ def validate_catalog():
 
 
 def sync_welcome(page, doc):
+    html = page.read_text(encoding="utf-8")
+    if 'id="heroReleaseCount"' not in html and 'id="discSummary"' not in html:
+        return  # Custom landing pages without a catalog overview.
     videos = doc["videos"]
     total = len(videos)
     lps = [v for v in videos if v["coleccion"] == "lp"]
@@ -82,7 +85,6 @@ def sync_welcome(page, doc):
         fields[prefix + "Phases"] = phases
         fields[prefix + "Themes"] = themes
 
-    html = page.read_text(encoding="utf-8")
     for key, value in fields.items():
         pattern = rf'(<[^<>]*\sid="{key}"[^<>]*>)[^<]*'
         html, matches = re.subn(pattern, lambda m: m[1] + escape(str(value)), html)
